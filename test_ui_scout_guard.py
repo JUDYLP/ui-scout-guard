@@ -53,6 +53,23 @@ class AgreementTests(unittest.TestCase):
                     button(box=(True, 0, 80, 30)), button("保\u200b存")]:
             self.assertEqual(check("保存", [button(), bad], 1, 1).reason, "invalid_snapshot")
 
+    def test_ribbon(self):
+        for text in ["文件\n菜单", "保\n存", "自动保存\n选项", "\u202aSheet1\u202c  -  Demo"]:
+            other = button(text, (90, 0, 130, 40))
+            self.assertTrue(check("我想点击自动保存", [button("自动保存"), other], 5, 5).matched)
+            self.assertFalse(check(text, [other], 100, 5).matched)
+
+    def test_display_conflicts(self):
+        for text in ["保\n存", "保 存", "\u202a保存\u202c", "点\n击保存", "保\u200b存"]:
+            other = button(text, (90, 0, 130, 40))
+            self.assertFalse(check("点击保存", [button(), other], 5, 5).matched)
+        self.assertFalse(check("保存", [button(), button("其他\n工具")], 5, 5).matched)
+
+    def test_preview_requests(self):
+        for q in ["找到", "我想", "找到保存", "我想保存", "请不要保存", "别点保存"]:
+            self.assertEqual(check(q, [button(q)], 1, 1).reason, "preview_only")
+        self.assertTrue(check("我想点一下保存", [button()], 1, 1).matched)
+
     def test_bounds_and_types(self):
         for x in [-1, 2.0, True, None, "2"]:
             self.assertFalse(check("保存", [button()], x, 1).matched)

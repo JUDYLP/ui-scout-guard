@@ -39,7 +39,14 @@ assert again.reason == "target_changed"
   Optional `size=(width, height)` bounds the point.
 - A request is an optional polite prefix (`请`, `帮我`, `请帮我`), an optional verb
   (`点击`, `点一下`), then the **entire** control name. A bare label works too.
+  Explicit 我想点击 and 我想点一下 are also accepted before a complete name.
+  Requests beginning with 找到 or a bare 我想 stay in preview, even on a
+  similarly named button. A small set of negative prefixes is reserved too.
   Matching is literal. No substring search, autocorrection or fuzzy fallback.
+- Wrapped ribbon labels and left-to-right spreadsheet titles can appear
+  alongside a target. They remain obstacles at the point and cannot be
+  targets. Normalization (NFKC, case folding and whitespace removal) is
+  used only to veto confusing alternatives, never to select a button.
 - Only proceed to your own policy checks if `matched` is true. On any other result
   keep the suggestion in preview. Pass a previous target only after a match.
 
